@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium dashboard to view and share the latest Google Cloud BigQuery Release Notes.">
+    <title>BigQuery Release Board</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar/Left Panel: Header and Filter Controls -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="logo-container">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <span class="logo-dot"></span>
+                </div>
+                <div>
+                    <h1 class="brand-name">BigQuery</h1>
+                    <p class="brand-subtitle">Release Board</p>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <button id="refresh-btn" class="btn btn-primary" aria-label="Refresh release notes">
+                    <i class="fa-solid fa-arrows-rotate btn-icon" id="refresh-icon"></i>
+                    <span>Refresh Feed</span>
+                </button>
+
+                <div class="filter-section">
+                    <h2 class="section-title">Filter by Type</h2>
+                    <div class="filter-tags" id="filter-tags-container">
+                        <button class="filter-tag active" data-type="all">
+                            <span class="tag-color tag-all"></span>All Updates
+                        </button>
+                        <!-- Dynamic filter tags will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-title">Feed Status</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-total-count">0</span>
+                            <span class="stat-label">Total Notes</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-last-updated">-</span>
+                            <span class="stat-label">Last Sync</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="sidebar-footer">
+                <p>&copy; 2026 BigQuery Release Board</p>
+                <p class="footer-meta">Powered by Flask & Google Cloud RSS</p>
+            </footer>
+        </aside>
+
+        <!-- Main Content: Release Notes Feed -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="search-bar-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search release notes..." aria-label="Search release notes">
+                </div>
+                <div class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" style="display: none;">
+                    <!-- Visual aesthetic enhancement. Dark mode is default, but placeholder for structure -->
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+            </header>
+
+            <div class="feed-container">
+                <div class="feed-header">
+                    <h2 class="feed-title">Latest Releases</h2>
+                    <p class="feed-subtitle" id="feed-status-text">Loading latest updates...</p>
+                </div>
+
+                <!-- Feed Loader -->
+                <div class="loader-container" id="feed-loader">
+                    <div class="pulse-loader"></div>
+                    <p class="loader-text">Fetching live release notes...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <i class="fa-solid fa-ghost empty-icon"></i>
+                    <h3>No release notes found</h3>
+                    <p>Try searching for something else or refresh the feed.</p>
+                </div>
+
+                <!-- Timeline Feed -->
+                <div class="timeline-feed" id="timeline-feed" style="display: none;">
+                    <!-- Release note cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel: Tweet Composer -->
+        <aside class="composer-panel" id="composer-panel">
+            <div class="composer-header">
+                <h2 class="composer-title"><i class="fa-brands fa-x-twitter"></i> Tweet Composer</h2>
+                <p class="composer-subtitle">Prepare and share update on X</p>
+            </div>
+
+            <div class="composer-body">
+                <!-- Composer Placeholder State -->
+                <div class="composer-placeholder" id="composer-placeholder">
+                    <div class="placeholder-graphic">
+                        <i class="fa-brands fa-x-twitter placeholder-icon"></i>
+                        <div class="graphic-lines">
+                            <span class="line line-long"></span>
+                            <span class="line line-medium"></span>
+                            <span class="line line-short"></span>
+                        </div>
+                    </div>
+                    <h3>Select an Update</h3>
+                    <p>Click "Share Update" on any release note in the timeline to compose a tweet.</p>
+                </div>
+
+                <!-- Active Composer State -->
+                <div class="composer-active" id="composer-active" style="display: none;">
+                    <!-- Real-time Tweet Preview Card -->
+                    <div class="tweet-preview-card">
+                        <div class="tweet-header">
+                            <div class="tweet-avatar">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div class="tweet-user-info">
+                                <span class="tweet-name">GCP Releases</span>
+                                <span class="tweet-handle">@gcp_releases</span>
+                                <span class="tweet-badge"><i class="fa-solid fa-circle-check"></i></span>
+                            </div>
+                        </div>
+                        <div class="tweet-content">
+                            <textarea id="tweet-textarea" placeholder="What's happening?" maxlength="1000"></textarea>
+                        </div>
+                        <div class="tweet-preview-meta">
+                            <span class="tweet-link-preview">
+                                <i class="fa-solid fa-link"></i> cloud.google.com/bigquery
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="composer-controls">
+                        <!-- Progress indicator and character counter -->
+                        <div class="char-counter-container">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="36" height="36">
+                                    <circle class="progress-ring-circle-bg" stroke="#1d2736" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                    <circle class="progress-ring-circle" id="progress-circle" stroke="#1da1f2" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                </svg>
+                                <span class="char-count-number" id="char-count">280</span>
+                            </div>
+                            <span class="char-limit-warning" id="char-warning" style="display: none;">Exceeds X (280 char) limit</span>
+                        </div>
+
+                        <button id="tweet-btn" class="btn btn-tweet">
+                            <i class="fa-brands fa-x-twitter"></i>
+                            <span>Post to X</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected update reference details -->
+                    <div class="composer-reference">
+                        <div class="reference-title">Reference Update Details</div>
+                        <div class="reference-card">
+                            <div class="reference-type" id="ref-type">Feature</div>
+                            <div class="reference-date" id="ref-date">June 17, 2026</div>
+                            <div class="reference-desc" id="ref-desc">Description snippet here...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
